@@ -30,21 +30,29 @@ anomalies = df_profile[
 
 print(f"Identified {len(anomalies)} strangely high-velocity sessions.")
 
+# Making a column in df_profile which labels each row as suspicious or not suspicious numerically. 
 df_profile['is_suspicious'] = 0
 df_profile.loc[anomalies.index, 'is_suspicious'] = 1
 
+# Making a new dataframe to operate on with a random forest with limited columns because all values must be floats. 
 forest_df = df_profile[['Destination Port', 'Flow Duration', 'Flow Packets/s', 'Flow Bytes/s', 'is_suspicious']]
 
+# Isolating features and target variables.  
 X = forest_df.drop(columns=['is_suspicious']) 
 y = forest_df['is_suspicious']
 
+# Creating the training data and test data. 80% of the sample is used to train while 20% is used as a test. Random_state ensures reproducability. 
+# Stratify ensures the percentage of suspicious vs. not suspicious stays the same. 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
+# Using the RandomForestClassifier model to make 100 decision trees based on the training data. 
 model = RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42)
 model.fit(X_train, y_train)
 
+# Predict on the test data. 
 predictions = model.predict(X_test)
 
+# Display a confusion matrix and classification report to see how the model did. 
 print("--- Confusion Matrix ----")
 print(confusion_matrix(y_test, predictions))
 
